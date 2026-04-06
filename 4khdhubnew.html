@@ -1,0 +1,2013 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+:root {
+  --bg: #0d1117;
+  --bg-card: #161b22;
+  --bg-header: rgba(0,0,0,0.85);
+  --bg-sidebar: #0d1117;
+  --bg-footer: #0a0e14;
+  --bg-muted: #1c2333;
+  --bg-overlay: rgba(0,0,0,0.7);
+  --text: #e6edf3;
+  --text-muted: #7d8590;
+  --text-heading: #f0f6fc;
+  --border: #21262d;
+  --primary: #e8600a;
+  --primary-hover: #d4560a;
+  --badge-4k: #f0c040;
+  --badge-4k-text: #1a1a1a;
+  --badge-dv: #1a1a1a;
+  --badge-dv-text: #fff;
+  --badge-hdr: #d32f2f;
+  --badge-hdr-text: #fff;
+  --badge-green: #2e7d32;
+  --badge-green-text: #fff;
+  --shadow: 0 2px 8px rgba(0,0,0,0.3);
+  --radius: 8px;
+  --font-heading: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-body: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --skeleton-base: #1c2333;
+  --skeleton-shine: #252d3d;
+}
+
+[data-theme="light"] {
+  --bg: #f5f5f5;
+  --bg-card: #ffffff;
+  --bg-header: rgba(255,255,255,0.92);
+  --bg-sidebar: #ffffff;
+  --bg-footer: #f0f0f0;
+  --bg-muted: #f0f0f0;
+  --bg-overlay: rgba(0,0,0,0.4);
+  --text: #1a1a1a;
+  --text-muted: #666;
+  --text-heading: #111;
+  --border: #e0e0e0;
+  --shadow: 0 2px 8px rgba(0,0,0,0.08);
+  --skeleton-base: #e0e0e0;
+  --skeleton-shine: #f0f0f0;
+}
+
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: inherit; text-decoration: none; }
+img { max-width: 100%; display: block; }
+button { cursor: pointer; border: none; background: none; font: inherit; color: inherit; }
+ul { list-style: none; }
+
+.container { max-width: 1200px; margin: 0 auto; padding: 0 16px; }
+
+/* HEADER */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--bg-header);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--border);
+  height: 56px;
+  display: flex;
+  align-items: center;
+}
+
+.header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+.header-left, .header-right { display: flex; align-items: center; gap: 4px; }
+
+.header-btn {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  transition: background 0.2s;
+  font-size: 18px;
+}
+
+.header-btn:hover { background: var(--bg-muted); }
+
+.logo-img {
+  height: 60px;
+  width: auto;
+  display: block;
+  cursor: pointer;
+  filter: drop-shadow(0 1px 3px rgba(0,0,0,0.5));
+}
+
+@media (max-width: 480px) { .logo-img { height: 34px; } }
+
+.logo-text {
+  font-family: var(--font-heading);
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  display: none;
+}
+
+.logo-4k, .logo-hub { color: var(--primary); }
+.logo-hd { color: var(--text-heading); }
+
+/* SEARCH BAR */
+.search-bar {
+  display: none;
+  border-top: 1px solid var(--border);
+  background: var(--bg-card);
+  padding: 12px 16px;
+}
+
+.search-bar.active { display: block; }
+
+.search-bar-inner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.search-bar input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  font-size: 14px;
+  color: var(--text);
+}
+
+.search-bar input::placeholder { color: var(--text-muted); }
+
+/* SIDEBAR */
+.sidebar-overlay {
+  position: fixed;
+  inset: 0;
+  background: var(--bg-overlay);
+  z-index: 200;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s, visibility 0.3s;
+}
+
+.sidebar-overlay.active { opacity: 1; visibility: visible; }
+
+.sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 280px;
+  background: var(--bg-sidebar);
+  border-right: 1px solid var(--border);
+  z-index: 201;
+  transform: translateX(-100%);
+  transition: transform 0.3s ease;
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar.active { transform: translateX(0); }
+
+.sidebar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.sidebar-logo-img {
+  height: 30px;
+  width: auto;
+}
+
+.sidebar-logo-text {
+  font-family: var(--font-heading);
+  font-size: 20px;
+  font-weight: 800;
+  display: none;
+}
+
+.sidebar-close {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  font-size: 16px;
+}
+
+.sidebar-close:hover { background: var(--bg-muted); }
+
+.sidebar-nav { padding: 8px 0; flex: 1; overflow-y: auto; }
+
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 24px;
+  font-size: 14px;
+  font-weight: 500;
+  transition: background 0.2s;
+}
+
+.sidebar-link:hover { background: var(--bg-muted); }
+.sidebar-link.active-nav { background: var(--bg-muted); color: var(--primary); }
+.sidebar-link i { width: 18px; text-align: center; color: var(--primary); font-size: 14px; }
+.sidebar-link.active-nav i { color: var(--primary); }
+
+.sidebar-divider {
+  height: 1px;
+  background: var(--border);
+  margin: 8px 0;
+}
+
+.sidebar-section-label {
+  padding: 8px 24px 4px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
+
+@keyframes shimmer {
+  0% { background-position: -400px 0; }
+  100% { background-position: 400px 0; }
+}
+
+.skeleton-card {
+  background: var(--bg-card);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.skeleton-poster {
+  aspect-ratio: 2/3;
+  background: linear-gradient(90deg, var(--skeleton-base) 25%, var(--skeleton-shine) 50%, var(--skeleton-base) 75%);
+  background-size: 800px 100%;
+  animation: shimmer 1.5s infinite linear;
+}
+
+.skeleton-info { padding: 12px; }
+
+.skeleton-line {
+  height: 12px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--skeleton-base) 25%, var(--skeleton-shine) 50%, var(--skeleton-base) 75%);
+  background-size: 800px 100%;
+  animation: shimmer 1.5s infinite linear;
+  margin-bottom: 8px;
+}
+
+.skeleton-line.short { width: 60%; }
+
+/* MOVIE GRID */
+.section-title {
+  font-family: var(--font-heading);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text-heading);
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.section-title::before {
+  content: "";
+  display: inline-block;
+  width: 4px;
+  height: 22px;
+  background: var(--primary);
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.movie-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+@media (min-width: 480px) { .movie-grid { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 768px) { .movie-grid { grid-template-columns: repeat(4, 1fr); } }
+@media (min-width: 1024px) { .movie-grid { grid-template-columns: repeat(5, 1fr); } }
+
+.movie-card {
+  background: var(--bg-card);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  transition: transform 0.2s, box-shadow 0.2s;
+  cursor: pointer;
+}
+
+.movie-card:hover { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
+
+.movie-poster {
+  position: relative;
+  aspect-ratio: 2/3;
+  overflow: hidden;
+}
+
+.movie-poster img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s;
+}
+
+.movie-card:hover .movie-poster img { transform: scale(1.05); }
+
+.poster-badges {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  display: flex;
+  gap: 4px;
+}
+
+.badge {
+  padding: 2px 6px;
+  font-size: 9px;
+  font-weight: 800;
+  border-radius: 3px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.badge-4k { background: var(--badge-4k); color: var(--badge-4k-text); }
+.badge-dv { background: var(--badge-dv); color: var(--badge-dv-text); }
+.badge-hdr { background: var(--badge-hdr); color: var(--badge-hdr-text); }
+.badge-green { background: #1b5e20; color: #fff; }
+.badge-primary { background: var(--primary); color: #fff; }
+.badge-blue { background: #1565c0; color: #fff; }
+.badge-purple { background: #6a1b9a; color: #fff; }
+.badge-teal { background: #00695c; color: #fff; }
+.badge-red { background: #c62828; color: #fff; }
+
+.movie-info { padding: 12px; }
+
+.movie-title {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--text-heading);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.movie-year { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+
+/* PAGINATION */
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 32px;
+  flex-wrap: wrap;
+}
+
+.page-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text);
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.page-btn:hover { background: var(--bg-muted); }
+.page-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+.page-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+
+.movie-page { display: none; }
+.movie-page.active { display: block; }
+.home-page.hidden { display: none; }
+
+
+.static-page { display: none; }
+.static-page.active { display: block; }
+
+.static-page-inner {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 40px 16px 60px;
+}
+
+.static-page-title {
+  font-family: var(--font-heading);
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--text-heading);
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 2px solid var(--primary);
+}
+
+.static-page-content {
+  font-size: 15px;
+  line-height: 1.8;
+  color: var(--text);
+}
+
+.static-page-content h1,
+.static-page-content h2,
+.static-page-content h3 {
+  font-family: var(--font-heading);
+  color: var(--text-heading);
+  margin: 24px 0 12px;
+}
+
+.static-page-content p { margin-bottom: 14px; }
+.static-page-content a { color: var(--primary); text-decoration: underline; }
+.static-page-content ul, .static-page-content ol { padding-left: 24px; margin-bottom: 14px; }
+.static-page-content li { margin-bottom: 6px; }
+
+.not-found-msg {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 40vh;
+  text-align: center;
+  gap: 16px;
+}
+
+.not-found-msg .nf-code {
+  font-size: 72px;
+  font-weight: 900;
+  color: var(--primary);
+  line-height: 1;
+}
+
+.not-found-msg .nf-title {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--text-heading);
+}
+
+.not-found-msg .nf-desc {
+  font-size: 15px;
+  color: var(--text-muted);
+}
+
+.not-found-msg .nf-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--primary);
+  color: #fff;
+  padding: 10px 24px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  margin-top: 8px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.not-found-msg .nf-btn:hover { background: var(--primary-hover); }
+
+
+.movie-backdrop {
+  position: relative;
+  width: 100%;
+  margin-top: 16px;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.movie-backdrop img {
+  width: 100%;
+  height: auto; 
+  display: block;
+  object-fit: contain; 
+  border-radius: 12px;
+}
+
+.movie-detail { margin-top: -80px; position: relative; z-index: 1; padding-bottom: 40px; }
+
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-bottom: 16px;
+}
+
+.breadcrumb a:hover { color: var(--text); }
+
+.movie-layout { display: flex; flex-direction: column; gap: 24px; }
+
+@media (min-width: 768px) { .movie-layout { flex-direction: row; } }
+
+.movie-poster-large {
+  width: 200px;
+  flex-shrink: 0;
+}
+
+@media (min-width: 768px) { .movie-poster-large { width: 240px; } }
+
+.movie-poster-large img {
+  width: 100%;
+  border-radius: 12px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+}
+
+.movie-content { flex: 1; }
+
+.movie-content h1 {
+  font-family: var(--font-heading);
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--text-heading);
+}
+
+@media (min-width: 768px) { .movie-content h1 { font-size: 36px; } }
+
+.movie-content h1 span { color: var(--text-muted); font-weight: 400; }
+
+.movie-tagline {
+  font-style: italic;
+  color: var(--text-muted);
+  margin-top: 8px;
+  font-size: 15px;
+}
+
+.genre-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.genre-pill {
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 4px 14px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.action-buttons { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--primary);
+  color: #fff;
+  padding: 12px 28px;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 700;
+  transition: background 0.2s;
+}
+
+.btn-primary:hover { background: var(--primary-hover); }
+
+
+.share-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.share-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-right: 4px;
+}
+
+.share-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text);
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s, transform 0.15s;
+  text-decoration: none;
+}
+
+.share-btn:hover { transform: translateY(-2px); }
+.share-btn.facebook:hover { background: #1877f2; border-color: #1877f2; color: #fff; }
+.share-btn.twitter:hover { background: #000; border-color: #000; color: #fff; }
+.share-btn.whatsapp:hover { background: #25d366; border-color: #25d366; color: #fff; }
+.share-btn.telegram:hover { background: #0088cc; border-color: #0088cc; color: #fff; }
+.share-btn.copylink:hover { background: var(--primary); border-color: var(--primary); color: #fff; }
+.share-btn svg { width: 16px; height: 16px; fill: currentColor; }
+
+.copy-toast {
+  display: none;
+  font-size: 12px;
+  color: var(--primary);
+  font-weight: 600;
+  align-items: center;
+  gap: 4px;
+}
+
+.copy-toast.show { display: inline-flex; }
+
+.movie-meta {
+  margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 14px;
+}
+
+.movie-meta p { display: flex; gap: 12px; align-items: baseline; }
+.movie-meta-label { font-weight: 700; color: var(--text-muted); min-width: 70px; flex-shrink: 0; }
+.movie-meta-audio { color: var(--primary); font-weight: 600; }
+
+.movie-description { margin-top: 24px; }
+.movie-description h2 {
+  font-family: var(--font-heading);
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.movie-description p { font-size: 14px; color: var(--text-muted); line-height: 1.7; }
+
+.download-section { margin-top: 32px; }
+
+.download-section h2 {
+  font-family: var(--font-heading);
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 16px;
+}
+
+.dl-accordion { display: flex; flex-direction: column; gap: 12px; }
+
+.dl-item {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-card);
+  overflow: hidden;
+}
+
+.dl-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  cursor: pointer;
+  transition: background 0.2s;
+  width: 100%;
+  text-align: left;
+}
+
+.dl-header:hover { background: var(--bg-muted); }
+
+.dl-header-left { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.dl-header-title { font-size: 14px; font-weight: 600; }
+.dl-season-tag { color: var(--primary); font-weight: 700; font-size: 14px; margin-right: 4px; }
+.dl-header .fa-chevron-down { transition: transform 0.2s; font-size: 12px; color: var(--text-muted); }
+.dl-item.open .dl-header .fa-chevron-down { transform: rotate(180deg); }
+
+.dl-body {
+  display: none;
+  border-top: 1px solid var(--border);
+  padding: 16px;
+}
+
+.dl-item.open .dl-body { display: block; animation: fadeIn 0.2s ease; }
+
+.dl-filename {
+  background: var(--bg-muted);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 12px 14px;
+  font-size: 12px;
+  font-family: 'Courier New', monospace;
+  color: var(--primary);
+  word-break: break-all;
+  margin-bottom: 12px;
+  line-height: 1.5;
+}
+
+.dl-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+
+.dl-buttons { display: flex; flex-direction: column; gap: 10px; }
+
+.dl-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--primary);
+  color: #fff;
+  padding: 13px 16px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  transition: opacity 0.2s;
+  width: 100%;
+  text-align: center;
+}
+
+.dl-btn:hover { opacity: 0.88; }
+.dl-btn i { font-size: 14px; }
+
+
+.how-to-download {
+  margin-top: 24px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+}
+
+.how-to-download-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.how-to-icon {
+  width: 32px;
+  height: 32px;
+  background: transparent;
+  border: 2px solid var(--primary);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.how-to-icon i { color: var(--primary); font-size: 14px; }
+
+.how-to-download-header h3 {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-heading);
+}
+
+.how-to-steps { display: flex; flex-direction: column; gap: 14px; }
+
+.how-to-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 0;
+}
+
+.step-num {
+  width: auto;
+  height: auto;
+  background: transparent;
+  color: var(--text);
+  border-radius: 0;
+  display: inline;
+  font-size: 14px;
+  font-weight: 400;
+  flex-shrink: 0;
+  margin-top: 0;
+  margin-right: 4px;
+}
+
+.how-to-step p { font-size: 14px; color: var(--text); line-height: 1.6; }
+
+
+.trailer-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.trailer-modal.active { display: flex; }
+
+.trailer-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,0.9);
+}
+
+.trailer-content {
+  position: relative;
+  width: 100%;
+  max-width: 800px;
+  background: var(--bg-card);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 16px 64px rgba(0,0,0,0.5);
+  z-index: 1;
+}
+
+.trailer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.trailer-header span { font-size: 14px; font-weight: 600; }
+
+.trailer-close {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+.trailer-close:hover { background: var(--bg-muted); }
+
+.trailer-video { aspect-ratio: 16/9; }
+.trailer-video iframe { width: 100%; height: 100%; border: none; }
+
+/* FOOTER */
+.site-footer {
+  background: var(--bg-footer);
+  border-top: 1px solid var(--border);
+  padding: 40px 16px 24px;
+  margin-top: 48px;
+  text-align: center;
+}
+
+.footer-brand {
+  margin-bottom: 8px;
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--text-heading);
+}
+
+.footer-tagline {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-bottom: 28px;
+  max-width: 320px;
+  margin-left: auto;
+  margin-right: auto;
+  line-height: 1.5;
+}
+
+.footer-section-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-heading);
+  margin-bottom: 12px;
+}
+
+.footer-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 20px;
+  margin-bottom: 28px;
+}
+
+.footer-nav-btn {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--text-muted);
+  background: none;
+  border: none;
+  cursor: pointer;
+  transition: color 0.2s;
+  text-decoration: none;
+  padding: 0;
+}
+
+.footer-nav-btn:hover { color: var(--text); }
+
+.footer-connect-text {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-bottom: 28px;
+}
+
+.footer-divider {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 0 0 16px 0;
+}
+
+.footer-copy { font-size: 13px; color: var(--text-muted); }
+.footer-copy strong { color: var(--text-heading); font-weight: 600; }
+.footer-made { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+
+.loading-screen {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 300px;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.spinner {
+  width: 32px;
+  height: 32px;
+  border: 3px solid var(--border);
+  border-top-color: var(--primary);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  margin-right: 12px;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+.ad-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  overflow-x: auto;
+}
+
+.movie-backdrop {
+  padding: 10px 0;
+}
+.movie-backdrop {
+  width: 100%;
+  margin-top: 16px;
+}
+
+.movie-backdrop img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.top-home-btn {
+  display: flex;
+  justify-content: center;
+  margin-top: 80px;
+}
+
+.top-home-btn a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #2a2a2a;
+  color: #fff;
+  padding: 10px 22px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  border: 1px solid var(--border);
+  transition: 0.2s;
+}
+
+.top-home-btn a:hover {
+  background: #333;
+}
+.bookmark-notice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--text);
+  margin: 10px 16px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  position: relative;
+}
+
+.bm-icon {
+  color: var(--primary);
+  font-size: 16px;
+}
+
+.bm-text {
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.bm-domain {
+  color: var(--primary);
+}
+
+.bm-close {
+  position: absolute;
+  right: 10px;
+  top: 6px;
+  font-size: 18px;
+  cursor: pointer;
+  color: var(--text-muted);
+}
+.tg-top-btn {
+  text-align: center;
+  margin: 12px 16px;
+}
+
+.tg-top-btn a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #0088cc;
+  color: #fff;
+  padding: 10px 18px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <div class="header-left">
+      <button class="header-btn" id="menuBtn" aria-label="Open menu">
+        <i class="fa fa-bars"></i>
+      </button>
+    </div>
+    <a href="?" id="headerLogoLink">
+      <img
+        class="logo-img"
+        src="https://4khdhub.dad/images/4KHDHUB-Bright-Logo.png"
+        alt="4KHDHub"
+        onerror="this.style.display='none';this.nextElementSibling.style.display='block';"
+      >
+      <span class="logo-text"><span class="logo-4k">4K</span><span class="logo-hd">HD</span><span class="logo-hub">Hub</span></span>
+    </a>
+    <div class="header-right">
+      <button class="header-btn" id="searchBtn" aria-label="Search">
+        <i class="fa fa-search"></i>
+      </button>
+      <button class="header-btn" id="themeBtn" aria-label="Toggle theme">
+        <i class="fa fa-sun" id="themeIcon"></i>
+      </button>
+    </div>
+  </div>
+</header>
+<div class="tg-top-btn">
+  <a href="https://t.me/mhpupdates" target="_blank">
+    <i class="fa-brands fa-telegram"></i> Join Telegram Channel
+  </a>
+</div>
+<div class="bookmark-notice" id="bookmarkNotice">
+  <span class="bm-icon"><i class="fa fa-bookmark"></i></span>
+
+  <div class="bm-text">
+    Bookmark our official domain <b class="bm-domain">new domain</b> for fast access 🚀
+  </div>
+
+  <span class="bm-close" id="bmClose">&times;</span>
+</div>
+<div class="search-bar" id="searchBar">
+  <div class="search-bar-inner">
+    <i class="fa fa-search" style="color:var(--text-muted);font-size:14px"></i>
+    <input type="text" id="searchInput" placeholder="Search movies...">
+    <button id="searchClose" aria-label="Close search"><i class="fa fa-times" style="color:var(--text-muted)"></i></button>
+  </div>
+</div>
+
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <img
+      class="sidebar-logo-img"
+      src="https://i.ibb.co/Kp2d1BCz/1000103262-removebg-preview.png"
+      alt="4KHDHub"
+      onerror="this.style.display='none';this.nextElementSibling.style.display='block';"
+    >
+    <span class="sidebar-logo-text"><span class="logo-4k">4K</span><span class="logo-hd">HD</span><span class="logo-hub">Hub</span></span>
+    <button class="sidebar-close" id="sidebarClose" aria-label="Close menu">
+      <i class="fa fa-times"></i>
+    </button>
+  </div>
+  <ul class="sidebar-nav" id="sidebarNav">
+    <li><a href="?" class="sidebar-link active-nav" data-category="all"><i class="fa fa-home"></i> Home</a></li>
+    <li><a href="?" class="sidebar-link" data-category="Movies"><i class="fa fa-film"></i> Movies</a></li>
+    <li><a href="?" class="sidebar-link" data-category="Web Series"><i class="fa fa-tv"></i> Web Series</a></li>
+    <li><a href="?" class="sidebar-link" data-category="OTT"><i class="fa fa-desktop"></i> OTT</a></li>
+    <li><a href="?" class="sidebar-link" data-category="Anime"><i class="fa fa-star"></i> Anime</a></li>
+    <li><a href="?" class="sidebar-link" data-category="4K HDR"><i class="fa fa-gem"></i> 4K HDR</a></li>
+    <li><a href="?" class="sidebar-link" data-category="action"><i class="fa fa-trophy"></i> Top IMDb</a></li>
+    <div class="sidebar-divider"></div>
+    <div class="sidebar-section-label">Pages</div>
+    <div id="sidebarPageLinks"></div>
+  </ul>
+</nav>
+
+<!-- HOME PAGE -->
+<div class="home-page" id="homePage">
+  <div class="container" style="padding-top:24px;padding-bottom:24px">
+    <h1 class="section-title" id="sectionTitle">
+      <i class="fa-solid fa-fire section-icon"></i>
+      Latest Releases
+    </h1>
+    <div class="movie-grid" id="movieGrid"></div>
+    <div class="pagination" id="pagination"></div>
+  </div>
+</div>
+
+<!-- MOVIE DETAIL PAGE -->
+<div class="movie-page" id="moviePage">
+
+  <div class="movie-backdrop" id="movieBackdrop">
+
+  <div class="ad-container">
+    <script>
+      atOptions = {
+        'key' : 'a8c99976d812b6edc4830f41c0a6a755',
+        'format' : 'iframe',
+        'height' : 90,
+        'width' : 728,
+        'params' : {}
+      };
+    </script>
+    <script src="https://www.highperformanceformat.com/a8c99976d812b6edc4830f41c0a6a755/invoke.js"></script>
+  </div>
+
+</div>
+  
+  <div class="container movie-detail">
+  <div class="top-home-btn">
+  <a href="?" onclick="navigateHome(); return false;">
+    <i class="fa fa-home"></i> Go to HomePage
+  </a>
+</div>
+    <nav class="breadcrumb">
+      <a href="?" id="breadcrumbHome">Home</a>
+      <i class="fa fa-chevron-right" style="font-size:10px"></i>
+      <span>Movies</span>
+    </nav>
+    <div class="movie-layout">
+      <div class="movie-poster-large">
+        <img id="detailPoster" src="" alt="">
+      </div>
+      <div class="movie-content">
+        <h1 id="detailTitle"></h1>
+        <p class="movie-tagline" id="detailTagline"></p>
+        <div class="share-buttons" id="shareButtons"></div>
+        <div class="genre-pills" id="detailGenres"></div>
+        <div class="action-buttons" id="detailButtons"></div>
+        <div class="movie-meta" id="detailMeta"></div>
+        <div class="movie-description">
+          <h2>Description</h2>
+          <p id="detailDescription"></p>
+        </div>
+      </div>
+    </div>
+    <div class="movie-screenshots">
+  <h2>Screenshots</h2>
+  <div id="screenshotsGrid"></div>
+</div>
+    <div class="movie-backdrop" id="movieBackdrop">
+    <img id="backdropImg" src="" alt="">
+    <div class="movie-backdrop-gradient"></div>
+  </div>
+    <div class="download-section" id="downloadSection">
+      <h2>Download Links</h2>
+      <div class="dl-accordion" id="dlAccordion"></div>
+      <div class="how-to-download" id="howToDownload">
+        <div class="how-to-download-header">
+          <div class="how-to-icon"><i class="fa fa-info"></i></div>
+          <h3>How to Download</h3>
+        </div>
+        <div class="how-to-steps">
+          <div class="how-to-step"><span class="step-num">1.</span><p>Click on the download link of your choice.</p></div>
+          <div class="how-to-step"><span class="step-num">2.</span><p>Wait for the page to load and bypass any ads if necessary.</p></div>
+          <div class="how-to-step"><span class="step-num">3.</span><p>Click on the download button on the file hosting site.</p></div>
+          <div class="how-to-step"><span class="step-num">4.</span><p>Enjoy your high-quality movie!</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE -->
+<div class="static-page" id="staticPage">
+  <div class="static-page-inner" id="staticPageInner"></div>
+</div>
+
+<!-- TRAILER -->
+<div class="trailer-modal" id="trailerModal">
+  <div class="trailer-overlay" id="trailerOverlay"></div>
+  <div class="trailer-content">
+    <div class="trailer-header">
+      <span>Trailer</span>
+      <button class="trailer-close" id="trailerClose" aria-label="Close trailer">
+        <i class="fa fa-times"></i>
+      </button>
+    </div>
+    <div class="trailer-video">
+      <iframe id="trailerIframe" src="" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    </div>
+  </div>
+</div>
+
+<footer class="site-footer">
+  <div class="footer-brand">4KHDHub</div>
+  <p class="footer-tagline">Your one-stop destination for high-quality movies and TV shows in various formats.</p>
+  <div class="footer-section-title">Quick Links</div>
+  <div class="footer-nav" id="footerNav">
+    <a href="?" class="footer-nav-btn" data-footer-nav="all">Home</a>
+    <a href="?" class="footer-nav-btn" data-footer-nav="Movies">Movies</a>
+    <a href="?" class="footer-nav-btn" data-footer-nav="Web Series">Web Series</a>
+    <a href="?" class="footer-nav-btn" data-footer-nav="Anime">Anime</a>
+    <a href="?" class="footer-nav-btn" data-footer-nav="4K HDR">4K HDR</a>
+    <div id="footerPageLinks" style="display:contents"></div>
+  </div>
+  <div class="footer-section-title">Connect</div>
+  <p class="footer-connect-text">Stay updated with the latest releases and news.</p>
+  <hr class="footer-divider">
+  <p class="footer-copy">&copy; 2026 <strong>4KHDHub</strong> - All rights reserved.</p>
+  
+</footer>
+
+<script>
+var API_URL = "https://script.google.com/macros/s/AKfycbzjuKNpO3CVBim1EV0waD95F6V2ZEwdlE90mUHPOX97s9E8Aus9Ml9KeEyh99EMTt0M/exec";
+
+var POSTS_PER_PAGE = 12;
+var allMovies = [];
+var filteredMovies = [];
+var allPages = [];
+var currentPage = 1;
+var currentCategory = "all";
+var currentView = "home"; 
+
+
+var menuBtn, sidebar, sidebarOverlay, sidebarClose;
+var searchBtn, searchBar, searchInput, searchClose;
+var themeBtn, themeIcon;
+var homePage, moviePage, staticPage, staticPageInner;
+var movieGrid, pagination;
+var trailerModal, trailerOverlay, trailerClose, trailerIframe;
+var breadcrumbHome, sectionTitle;
+
+document.addEventListener("DOMContentLoaded", function() {
+  menuBtn = document.getElementById("menuBtn");
+  sidebar = document.getElementById("sidebar");
+  sidebarOverlay = document.getElementById("sidebarOverlay");
+  sidebarClose = document.getElementById("sidebarClose");
+  searchBtn = document.getElementById("searchBtn");
+  searchBar = document.getElementById("searchBar");
+  searchInput = document.getElementById("searchInput");
+  searchClose = document.getElementById("searchClose");
+  themeBtn = document.getElementById("themeBtn");
+  themeIcon = document.getElementById("themeIcon");
+  homePage = document.getElementById("homePage");
+  moviePage = document.getElementById("moviePage");
+  staticPage = document.getElementById("staticPage");
+  staticPageInner = document.getElementById("staticPageInner");
+  movieGrid = document.getElementById("movieGrid");
+  pagination = document.getElementById("pagination");
+  trailerModal = document.getElementById("trailerModal");
+  trailerOverlay = document.getElementById("trailerOverlay");
+  trailerClose = document.getElementById("trailerClose");
+  trailerIframe = document.getElementById("trailerIframe");
+  breadcrumbHome = document.getElementById("breadcrumbHome");
+  sectionTitle = document.getElementById("sectionTitle");
+
+  menuBtn.addEventListener("click", openSidebar);
+  sidebarOverlay.addEventListener("click", closeSidebar);
+  sidebarClose.addEventListener("click", closeSidebar);
+  searchBtn.addEventListener("click", toggleSearch);
+  searchClose.addEventListener("click", closeSearch);
+  searchInput.addEventListener("input", handleSearch);
+  themeBtn.addEventListener("click", toggleTheme);
+  trailerOverlay.addEventListener("click", closeTrailer);
+  trailerClose.addEventListener("click", closeTrailer);
+  breadcrumbHome.addEventListener("click", function(e) { e.preventDefault(); navigateHome(); });
+
+  document.getElementById("headerLogoLink").addEventListener("click", function(e) {
+    e.preventDefault();
+    navigateHome();
+  });
+
+  var sidebarLinks = document.querySelectorAll(".sidebar-link");
+  for (var i = 0; i < sidebarLinks.length; i++) {
+    sidebarLinks[i].addEventListener("click", function(e) {
+      e.preventDefault();
+      var cat = this.getAttribute("data-category");
+      closeSidebar();
+      applyCategory(cat, this);
+      showView("home");
+    });
+  }
+
+  var footerNavBtns = document.querySelectorAll(".footer-nav-btn");
+  for (var j = 0; j < footerNavBtns.length; j++) {
+    footerNavBtns[j].addEventListener("click", function(e) {
+      e.preventDefault();
+      var nav = this.getAttribute("data-footer-nav");
+      if (!nav) return;
+      applyCategory(nav, null);
+      showView("home");
+    });
+  }
+
+  loadTheme();
+  showSkeletons();
+
+  var urlParams = new URLSearchParams(window.location.search);
+  var pageSlug = urlParams.get("page");
+
+  if (pageSlug) {
+    loadMovies(function() {
+      loadPages(function() {
+        renderStaticPage(pageSlug);
+      });
+    });
+  } else {
+    var hash = window.location.hash;
+    if (hash && hash.indexOf("#movie-") === 0) {
+      var tmdbFromHash = hash.replace("#movie-", "");
+      loadMovies(function() {
+        loadPages(function() {});
+        showMovieByTmdb(tmdbFromHash);
+      });
+    } else {
+      loadMovies(function() {
+        loadPages(function() {});
+      });
+    }
+  }
+});
+
+/* NAV */
+function navigateHome() {
+  history.pushState(null, "", window.location.pathname);
+  applyCategory("all", null);
+  showView("home");
+}
+
+function showView(view) {
+  currentView = view;
+  homePage.classList.toggle("hidden", view !== "home");
+  moviePage.classList.toggle("active", view === "movie");
+  staticPage.classList.toggle("active", view === "static");
+  if (view === "home") window.scrollTo(0, 0);
+}
+
+/* SIDEBAR */
+function openSidebar() { sidebar.classList.add("active"); sidebarOverlay.classList.add("active"); }
+function closeSidebar() { sidebar.classList.remove("active"); sidebarOverlay.classList.remove("active"); }
+
+/* SEARCH */
+function toggleSearch() {
+  searchBar.classList.toggle("active");
+  if (searchBar.classList.contains("active")) searchInput.focus();
+}
+
+function closeSearch() {
+  searchBar.classList.remove("active");
+  searchInput.value = "";
+  applyFiltersAndRender();
+}
+
+function handleSearch() {
+  var q = (searchInput.value || "").toLowerCase().trim();
+  if (!q) { applyFiltersAndRender(); return; }
+  var base = currentCategory === "all" ? allMovies : allMovies.filter(function(m) {
+    return (m.category || "").toLowerCase() === currentCategory.toLowerCase();
+  });
+  filteredMovies = base.filter(function(m) {
+    return (m.title || "").toLowerCase().indexOf(q) !== -1;
+  });
+  currentPage = 1;
+  renderPage();
+  renderPagination();
+}
+
+
+function loadTheme() {
+  var saved = localStorage.getItem("4khdhub-theme") || "dark";
+  applyTheme(saved);
+}
+
+function toggleTheme() {
+  var current = document.documentElement.getAttribute("data-theme");
+  var next = current === "light" ? "dark" : "light";
+  applyTheme(next);
+  localStorage.setItem("4khdhub-theme", next);
+}
+
+function applyTheme(theme) {
+  if (theme === "light") {
+    document.documentElement.setAttribute("data-theme", "light");
+    themeIcon.className = "fa fa-moon";
+  } else {
+    document.documentElement.removeAttribute("data-theme");
+    themeIcon.className = "fa fa-sun";
+  }
+}
+
+/* SKELETON */
+function showSkeletons() {
+  var cols = window.innerWidth >= 1024 ? 5 : window.innerWidth >= 768 ? 4 : window.innerWidth >= 480 ? 3 : 2;
+  var html = "";
+  for (var i = 0; i < cols * 2; i++) {
+    html += '<div class="skeleton-card"><div class="skeleton-poster"></div><div class="skeleton-info"><div class="skeleton-line"></div><div class="skeleton-line short"></div></div></div>';
+  }
+  movieGrid.innerHTML = html;
+}
+
+/* CATEGORY */
+function applyCategory(cat, clickedEl) {
+  currentCategory = cat || "all";
+  currentPage = 1;
+
+  var sidebarLinks = document.querySelectorAll(".sidebar-link");
+  for (var i = 0; i < sidebarLinks.length; i++) {
+    sidebarLinks[i].classList.remove("active-nav");
+    if (sidebarLinks[i].getAttribute("data-category") === currentCategory) {
+      sidebarLinks[i].classList.add("active-nav");
+    }
+  }
+
+  sectionTitle.textContent = currentCategory === "all" ? "Latest Releases" : currentCategory;
+  applyFiltersAndRender();
+}
+
+function applyFiltersAndRender() {
+  filteredMovies = currentCategory === "all" ? allMovies.slice() : allMovies.filter(function(m) {
+    return (m.category || "").toLowerCase() === currentCategory.toLowerCase();
+  });
+  renderPage();
+  renderPagination();
+}
+
+/* LOAD MOVIES */
+function loadMovies(callback) {
+  if (!API_URL) {
+    movieGrid.innerHTML = '<div class="loading-screen">API not configured</div>';
+    if (callback) callback();
+    return;
+  }
+
+  fetch(API_URL + "?action=getPosts&status=published")
+    .then(function(res) {
+      if (!res.ok) throw new Error("Network error: " + res.status);
+      return res.json();
+    })
+    .then(function(data) {
+      if (data && data.success === true && Array.isArray(data.posts)) {
+        allMovies = data.posts
+          .filter(function(p) {
+            return String(p.status || "").toLowerCase() === "published";
+          })
+          .map(function(p) {
+            return {
+              id: String(p.id || ""),
+              tmdb_id: String(p.tmdb_id || ""),
+              title: String(p.title || ""),
+              category: String(p.category || ""),
+              genre: String(p.genre || ""),
+              language: String(p.language || ""),
+              release_year: String(p.release_year || ""),
+              quality: String(p.quality || ""),
+              duration: String(p.duration || ""),
+              tagline: String(p.tagline || ""),
+              description: String(p.description || ""),
+              poster_url: String(p.poster_url || ""),
+              backdrop_url: String(p.backdrop_url || ""),
+              trailer_url: String(p.trailer_url || ""),
+              director: String(p.director || ""),
+              stars: String(p.stars || ""),
+              release_date: String(p.release_date || ""),
+              prints: String(p.prints || ""),
+              audios: String(p.audios || ""),
+              download_links_json: String(p.download_links_json || "[]"),
+              views: Number(p.views || 0),
+              status: String(p.status || "")
+            };
+          });
+      } else {
+        allMovies = [];
+      }
+      filteredMovies = allMovies.slice();
+      var urlParams = new URLSearchParams(window.location.search);
+      if (!urlParams.get("page")) {
+        renderPage();
+        renderPagination();
+      }
+      if (callback) callback();
+    })
+    .catch(function(err) {
+      console.error("Failed to load movies:", err);
+      movieGrid.innerHTML = '<div class="loading-screen">Failed to load movies. Please try again.</div>';
+      if (callback) callback();
+    });
+}
+
+/* LOAD PAGES */
+function loadPages(callback) {
+  if (!API_URL) {
+    allPages = [];
+    renderPageLinks([]);
+    if (callback) callback();
+    return;
+  }
+
+  fetch(API_URL + "?action=getPages")
+    .then(function(res) {
+      if (!res.ok) throw new Error("Network error");
+      return res.json();
+    })
+    .then(function(data) {
+      if (data && data.success === true && Array.isArray(data.pages)) {
+        allPages = data.pages.map(function(p) {
+          return {
+            slug: String(p.slug || "").toLowerCase().replace(/\s+/g, "-"),
+            title: String(p.title || ""),
+            content: String(p.content || ""),
+            status: String(p.status || "published")
+          };
+        }).filter(function(p) { return p.status !== "draft" && p.slug; });
+      } else {
+        allPages = [];
+      }
+      renderPageLinks(allPages);
+      if (callback) callback();
+    })
+    .catch(function() {
+      allPages = [];
+      renderPageLinks([]);
+      if (callback) callback();
+    });
+}
+
+function renderPageLinks(pages) {
+  var sidebarPageLinks = document.getElementById("sidebarPageLinks");
+  var footerPageLinks = document.getElementById("footerPageLinks");
+
+  var sidebarHtml = "";
+  var footerHtml = "";
+
+  var pageIcons = { about: "fa fa-info-circle", contact: "fa fa-envelope", dmca: "fa fa-shield-halved" };
+
+  for (var i = 0; i < pages.length; i++) {
+    var p = pages[i];
+    var slug = escapeAttr(p.slug);
+    var title = escapeHtml(p.title);
+    var icon = pageIcons[p.slug] || "fa fa-file";
+
+    sidebarHtml += '<li><a href="?page=' + slug + '" class="sidebar-link" data-page-slug="' + slug + '"><i class="' + icon + '"></i> ' + title + '</a></li>';
+    footerHtml += '<a href="?page=' + slug + '" class="footer-nav-btn" data-page-slug="' + slug + '">' + title + '</a>';
+  }
+
+  if (sidebarPageLinks) sidebarPageLinks.innerHTML = sidebarHtml;
+  if (footerPageLinks) footerPageLinks.innerHTML = footerHtml;
+
+  var spLinks = document.querySelectorAll("[data-page-slug]");
+  for (var j = 0; j < spLinks.length; j++) {
+    spLinks[j].addEventListener("click", function(e) {
+      e.preventDefault();
+      var slug = this.getAttribute("data-page-slug");
+      closeSidebar();
+      history.pushState(null, "", "?page=" + encodeURIComponent(slug));
+      renderStaticPage(slug);
+    });
+  }
+}
+
+
+function renderStaticPage(slug) {
+  var page = null;
+  for (var i = 0; i < allPages.length; i++) {
+    if (allPages[i].slug === slug) { page = allPages[i]; break; }
+  }
+
+  if (!page) {
+    staticPageInner.innerHTML =
+      '<div class="not-found-msg">' +
+        '<div class="nf-code">404</div>' +
+        '<div class="nf-title">Page Not Found</div>' +
+        '<div class="nf-desc">The page you are looking for does not exist.</div>' +
+        '<button class="nf-btn" id="nfHomeBtn"><i class="fa fa-home"></i> Go Home</button>' +
+      '</div>';
+    showView("static");
+    window.scrollTo(0, 0);
+    var nfBtn = document.getElementById("nfHomeBtn");
+    if (nfBtn) nfBtn.addEventListener("click", function() { navigateHome(); });
+    return;
+  }
+
+  staticPageInner.innerHTML =
+    '<h1 class="static-page-title">' + escapeHtml(page.title) + '</h1>' +
+    '<div class="static-page-content" id="staticPageContent"></div>';
+
+  var contentEl = document.getElementById("staticPageContent");
+  if (contentEl) {
+    contentEl.innerHTML = sanitizeHtml(page.content);
+  }
+
+  showView("static");
+  window.scrollTo(0, 0);
+}
+
+function sanitizeHtml(html) {
+  if (!html) return "";
+  html = html.replace(/<script[\s\S]*?<\/script>/gi, "");
+  html = html.replace(/<iframe[\s\S]*?<\/iframe>/gi, "");
+  html = html.replace(/\s+on\w+\s*=\s*["'][^"']*["']/gi, "");
+  html = html.replace(/\s+on\w+\s*=\s*[^\s>]*/gi, "");
+  html = html.replace(/href\s*=\s*["']\s*javascript:[^"']*["']/gi, 'href="#"');
+  return html;
+}
+
+/* RENDER PAGE */
+function renderPage() {
+  var movies = filteredMovies;
+  if (!movies || movies.length === 0) {
+    movieGrid.innerHTML = '<div class="loading-screen">No movies found.</div>';
+    return;
+  }
+
+  var start = (currentPage - 1) * POSTS_PER_PAGE;
+  var pageMovies = movies.slice(start, start + POSTS_PER_PAGE);
+
+  var html = "";
+  for (var i = 0; i < pageMovies.length; i++) {
+    var m = pageMovies[i];
+    var badges = getQualityBadges(m);
+    var badgeHtml = "";
+    for (var b = 0; b < badges.length; b++) {
+      badgeHtml += '<span class="badge ' + badges[b].cls + '">' + badges[b].label + '</span>';
+    }
+    html += '<div class="movie-card" data-tmdb="' + escapeAttr(String(m.tmdb_id || "")) + '">';
+    html += '<div class="movie-poster">';
+    html += '<img src="' + escapeAttr(String(m.poster_url || "")) + '" alt="' + escapeAttr(String(m.title || "")) + '" loading="lazy" onerror="this.src=\'data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22300%22 height=%22450%22><rect fill=%22%23333%22 width=%22300%22 height=%22450%22/><text fill=%22%23666%22 x=%22150%22 y=%22225%22 text-anchor=%22middle%22 font-size=%2216%22>No Image</text></svg>\'">';
+    html += '<div class="poster-badges">' + badgeHtml + '</div>';
+    html += '</div>';
+    html += '<div class="movie-info">';
+    html += '<div class="movie-title">' + escapeHtml(m.title) + '</div>';
+    html += '<div class="movie-year">' + escapeHtml(m.release_year) + '</div>';
+    html += '</div></div>';
+  }
+
+  movieGrid.innerHTML = html;
+
+  var cards = movieGrid.querySelectorAll(".movie-card");
+  for (var c = 0; c < cards.length; c++) {
+    cards[c].addEventListener("click", function() {
+      showMovieByTmdb(this.getAttribute("data-tmdb"));
+    });
+  }
+}
+
+/* RENDER PAGINATION */
+function renderPagination() {
+  var total = filteredMovies.length;
+  var totalPages = Math.ceil(total / POSTS_PER_PAGE);
+  if (totalPages <= 1) { pagination.innerHTML = ""; return; }
+
+  var html = "";
+  html += '<button class="page-btn" id="prevBtn"' + (currentPage === 1 ? ' disabled' : '') + '><i class="fa fa-chevron-left"></i></button>';
+
+  for (var p = 1; p <= totalPages; p++) {
+    html += '<button class="page-btn' + (p === currentPage ? ' active' : '') + '" data-page="' + p + '">' + p + '</button>';
+  }
+
+  html += '<button class="page-btn" id="nextBtn"' + (currentPage === totalPages ? ' disabled' : '') + '><i class="fa fa-chevron-right"></i></button>';
+  pagination.innerHTML = html;
+
+  document.getElementById("prevBtn").addEventListener("click", function() {
+    if (currentPage > 1) { currentPage--; renderPage(); renderPagination(); window.scrollTo({top:0,behavior:"smooth"}); }
+  });
+  document.getElementById("nextBtn").addEventListener("click", function() {
+    var totalPgs = Math.ceil(filteredMovies.length / POSTS_PER_PAGE);
+    if (currentPage < totalPgs) { currentPage++; renderPage(); renderPagination(); window.scrollTo({top:0,behavior:"smooth"}); }
+  });
+
+  var pageBtns = pagination.querySelectorAll("[data-page]");
+  for (var i = 0; i < pageBtns.length; i++) {
+    pageBtns[i].addEventListener("click", function() {
+      currentPage = parseInt(this.getAttribute("data-page"));
+      renderPage();
+      renderPagination();
+      window.scrollTo({top:0,behavior:"smooth"});
+    });
+  }
+}
+
+function getQualityBadges(movie) {
+  var badges = [];
+
+  var prints = String(movie.prints || "").toUpperCase();
+  var audios = String(movie.audios || "").toUpperCase();
+
+  // PRINTS (Quality)
+  if (prints.includes("4K")) badges.push({ label: "4K", cls: "badge-4k" });
+  if (prints.includes("HDR")) badges.push({ label: "HDR", cls: "badge-hdr" });
+  if (prints.includes("DV")) badges.push({ label: "DV", cls: "badge-dv" });
+
+  // AUDIOS (Language)
+  if (audios.includes("HINDI")) badges.push({ label: "HIN", cls: "badge-green" });
+  if (audios.includes("ENGLISH")) badges.push({ label: "ENG", cls: "badge-blue" });
+  if (audios.includes("DUAL")) badges.push({ label: "DUAL", cls: "badge-purple" });
+
+  // fallback
+  if (badges.length === 0) {
+    badges.push({ label: "HD", cls: "badge-primary" });
+  }
+
+  return badges;
+}
+
+/* SHOW MOVIE DETAIL */
+function showMovieByTmdb(tmdbId) {
+  var movie = null;
+  for (var i = 0; i < allMovies.length; i++) {
+    if (String(allMovies[i].tmdb_id) === String(tmdbId)) { movie = allMovies[i]; break; }
+  }
+
+  if (!movie) return;
+
+  try { fetch(API_URL + "?action=incrementView&tmdb_id=" + encodeURIComponent(tmdbId)); } catch(e) {}
+
+  window.location.hash = "movie-" + tmdbId;
+
+  var backdropEl = document.getElementById("backdropImg");
+  backdropEl.src = String(movie.backdrop_url || "");
+  backdropEl.onerror = function() { this.style.display = "none"; };
+
+  var posterEl = document.getElementById("detailPoster");
+  posterEl.src = String(movie.poster_url || "");
+  posterEl.onerror = function() { this.src = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='450'><rect fill='%23333' width='300' height='450'/></svg>"; };
+
+  document.getElementById("detailTitle").innerHTML = escapeHtml(movie.title) + " <span>(" + escapeHtml(movie.release_year) + ")</span>";
+  document.getElementById("detailTagline").textContent = String(movie.tagline || "");
+
+  /* Share buttons */
+  var shareUrl = window.location.href;
+  var shareTitle = encodeURIComponent(String(movie.title || ""));
+  var shareUrlEnc = encodeURIComponent(shareUrl);
+
+  var shareSvgs = {
+    facebook: '<svg viewBox="0 0 24 24"><path d="M24 12.07C24 5.41 18.63 0 12 0S0 5.41 0 12.07C0 18.1 4.39 23.1 10.13 24v-8.44H7.08v-3.49h3.04V9.41c0-3.02 1.8-4.7 4.54-4.7 1.31 0 2.68.24 2.68.24v2.97h-1.5c-1.5 0-1.96.93-1.96 1.89v2.26h3.32l-.53 3.49h-2.79V24C19.61 23.1 24 18.1 24 12.07z"/></svg>',
+    twitter: '<svg viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>',
+    whatsapp: '<svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>',
+    telegram: '<svg viewBox="0 0 24 24"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>',
+    copy: '<svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>'
+  };
+
+  var shareHtml = '<span class="share-label">Share:</span>';
+  shareHtml += '<a href="https://www.facebook.com/sharer/sharer.php?u=' + shareUrlEnc + '" target="_blank" rel="noopener" class="share-btn facebook" title="Share on Facebook">' + shareSvgs.facebook + '</a>';
+  shareHtml += '<a href="https://twitter.com/intent/tweet?url=' + shareUrlEnc + '&text=' + shareTitle + '" target="_blank" rel="noopener" class="share-btn twitter" title="Share on Twitter">' + shareSvgs.twitter + '</a>';
+  shareHtml += '<a href="https://wa.me/?text=' + shareTitle + '%20' + shareUrlEnc + '" target="_blank" rel="noopener" class="share-btn whatsapp" title="Share on WhatsApp">' + shareSvgs.whatsapp + '</a>';
+  shareHtml += '<a href="https://t.me/share/url?url=' + shareUrlEnc + '&text=' + shareTitle + '" target="_blank" rel="noopener" class="share-btn telegram" title="Share on Telegram">' + shareSvgs.telegram + '</a>';
+  shareHtml += '<button class="share-btn copylink" id="copyLinkBtn" title="Copy Link">' + shareSvgs.copy + '</button>';
+  shareHtml += '<span class="copy-toast" id="copyToast"><i class="fa fa-check"></i> Copied!</span>';
+
+  document.getElementById("shareButtons").innerHTML = shareHtml;
+
+  document.getElementById("copyLinkBtn").addEventListener("click", function() {
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(window.location.href).then(showCopyToast);
+    } else {
+      var ta = document.createElement("textarea");
+      ta.value = window.location.href;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      showCopyToast();
+    }
+  });
+
+  var genres = String(movie.genre || "").split(",").map(function(g) { return g.trim(); }).filter(Boolean);
+  if (movie.duration) genres.push(String(movie.duration));
+  var genreHtml = "";
+  for (var g = 0; g < genres.length; g++) {
+    genreHtml += '<span class="genre-pill">' + escapeHtml(genres[g]) + '</span>';
+  }
+  document.getElementById("detailGenres").innerHTML = genreHtml;
+
+  var btnHtml = "";
+  if (movie.trailer_url) {
+    btnHtml += '<button class="btn-primary" id="trailerBtn"><i class="fa fa-play"></i> Trailer</button>';
+  }
+  document.getElementById("detailButtons").innerHTML = btnHtml;
+
+  if (movie.trailer_url) {
+    document.getElementById("trailerBtn").addEventListener("click", function() {
+      openTrailer(String(movie.trailer_url || ""));
+    });
+  }
+
+  var metaHtml = "";
+  var metaFields = [
+    { label: "Director", value: movie.director },
+    { label: "Stars", value: movie.stars },
+    { label: "Release", value: movie.release_date },
+    { label: "Prints", value: movie.prints },
+    { label: "Audios", value: movie.audios, orange: true }
+  ];
+  for (var mf = 0; mf < metaFields.length; mf++) {
+    if (metaFields[mf].value) {
+      var val = metaFields[mf].orange
+        ? '<span class="movie-meta-audio">' + escapeHtml(metaFields[mf].value).replace(/,\s*/g, '</span><span style="color:var(--text-muted)"> | </span><span class="movie-meta-audio">') + '</span>'
+        : escapeHtml(metaFields[mf].value);
+      metaHtml += '<p><span class="movie-meta-label">' + metaFields[mf].label + ':</span> ' + val + '</p>';
+    }
+  }
+  document.getElementById("detailMeta").innerHTML = metaHtml;
+  document.getElementById("detailDescription").textContent = String(movie.description || "");
+
+  var downloads = [];
+  try {
+    var dlJson = String(movie.download_links_json || "[]");
+    downloads = JSON.parse(dlJson);
+    if (!Array.isArray(downloads)) downloads = [];
+  } catch(e) { downloads = []; }
+
+  document.getElementById("downloadSection").style.display = downloads.length > 0 ? "block" : "none";
+  if (downloads.length > 0) renderDownloadAccordion(downloads);
+
+  showView("movie");
+}
+
+function showCopyToast() {
+  var toast = document.getElementById("copyToast");
+  if (!toast) return;
+  toast.classList.add("show");
+  setTimeout(function() { toast.classList.remove("show"); }, 2000);
+}
+
+function renderDownloadAccordion(groups) {
+  var html = "";
+  for (var i = 0; i < groups.length; i++) {
+    var g = groups[i] || {};
+    var fileSize = String(g.fileSize || "");
+    var qualityTitle = String(g.qualityTitle || "");
+    var fileName = String(g.fileName || "");
+    var languageTags = Array.isArray(g.languageTags) ? g.languageTags : [];
+    var extraBadges = Array.isArray(g.extraBadges) ? g.extraBadges : [];
+    var buttons = Array.isArray(g.buttons) ? g.buttons : [];
+
+    var badgeHtml = fileSize ? '<span class="badge badge-primary">' + escapeHtml(fileSize) + '</span>' : '';
+    for (var l = 0; l < languageTags.length; l++) badgeHtml += '<span class="badge badge-green">' + escapeHtml(String(languageTags[l] || "")) + '</span>';
+    for (var e = 0; e < extraBadges.length; e++) badgeHtml += '<span class="badge badge-green">' + escapeHtml(String(extraBadges[e] || "")) + '</span>';
+
+    var btnsHtml = "";
+    for (var b = 0; b < buttons.length; b++) {
+      var btn = buttons[b] || {};
+      btnsHtml += '<a href="' + escapeAttr(String(btn.url || "#")) + '" target="_blank" rel="noopener" class="dl-btn"><i class="fa fa-download"></i> ' + escapeHtml(String(btn.name || "Download")) + '</a>';
+    }
+
+    var bodyBadges = "";
+    for (var lb = 0; lb < languageTags.length; lb++) bodyBadges += '<span class="badge badge-green">' + escapeHtml(String(languageTags[lb] || "")) + '</span>';
+    for (var eb = 0; eb < extraBadges.length; eb++) bodyBadges += '<span class="badge badge-green">' + escapeHtml(String(extraBadges[eb] || "")) + '</span>';
+
+    html += '<div class="dl-item" data-dl-index="' + i + '">';
+    html += '<button class="dl-header"><div class="dl-header-left"><span class="dl-header-title">' + escapeHtml(qualityTitle) + '</span>' + badgeHtml + '</div><i class="fa fa-chevron-down"></i></button>';
+    html += '<div class="dl-body">';
+    html += '<div class="dl-filename">' + escapeHtml(fileName) + '</div>';
+    html += '<div class="dl-badges">' + bodyBadges + '</div>';
+    html += '<div class="dl-buttons">' + btnsHtml + '</div>';
+    html += '</div></div>';
+  }
+
+  var accordion = document.getElementById("dlAccordion");
+  accordion.innerHTML = html;
+
+  var headers = accordion.querySelectorAll(".dl-header");
+  for (var h = 0; h < headers.length; h++) {
+    headers[h].addEventListener("click", function() {
+      var item = this.parentElement;
+      var wasOpen = item.classList.contains("open");
+      var items = accordion.querySelectorAll(".dl-item");
+      for (var j = 0; j < items.length; j++) { items[j].classList.remove("open"); }
+      if (!wasOpen) item.classList.add("open");
+    });
+  }
+}
+
+
+window.addEventListener("hashchange", function() {
+  var hash = window.location.hash;
+  if (hash && hash.indexOf("#movie-") === 0) {
+    showMovieByTmdb(hash.replace("#movie-", ""));
+  } else {
+    var urlParams = new URLSearchParams(window.location.search);
+    if (!urlParams.get("page")) showView("home");
+  }
+});
+
+window.addEventListener("popstate", function() {
+  var urlParams = new URLSearchParams(window.location.search);
+  var pageSlug = urlParams.get("page");
+  if (pageSlug) {
+    renderStaticPage(pageSlug);
+  } else {
+    var hash = window.location.hash;
+    if (hash && hash.indexOf("#movie-") === 0) {
+      showMovieByTmdb(hash.replace("#movie-", ""));
+    } else {
+      showView("home");
+    }
+  }
+});
+
+/* TRAILER */
+function extractYouTubeId(url) {
+  if (!url) return null;
+  url = String(url).trim();
+  var embedMatch = url.match(/youtube\.com\/embed\/([a-zA-Z0-9_-]{11})/);
+  if (embedMatch) return embedMatch[1];
+  var watchMatch = url.match(/[?&]v=([a-zA-Z0-9_-]{11})/);
+  if (watchMatch) return watchMatch[1];
+  var shortMatch = url.match(/youtu\.be\/([a-zA-Z0-9_-]{11})/);
+  if (shortMatch) return shortMatch[1];
+  var shortsMatch = url.match(/youtube\.com\/shorts\/([a-zA-Z0-9_-]{11})/);
+  if (shortsMatch) return shortsMatch[1];
+  return null;
+}
+
+function openTrailer(url) {
+  if (!url) return;
+  var videoId = extractYouTubeId(url);
+  if (videoId) {
+    trailerIframe.src = "https://www.youtube.com/embed/" + videoId + "?autoplay=1&rel=0";
+    trailerModal.classList.add("active");
+  } else {
+    window.open(String(url), "_blank", "noopener,noreferrer");
+  }
+}
+
+function closeTrailer() {
+  trailerModal.classList.remove("active");
+  trailerIframe.src = "";
+}
+
+/* UTILS */
+function escapeHtml(value) {
+  if (value === undefined || value === null) return "";
+  var div = document.createElement("div");
+  div.textContent = String(value);
+  return div.innerHTML;
+}
+
+function escapeAttr(str) {
+  if (str === undefined || str === null) return "";
+  return String(str).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/'/g,"&#39;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+(function() {
+  var notice = document.getElementById("bookmarkNotice");
+  var closeBtn = document.getElementById("bmClose");
+
+  if (localStorage.getItem("bm_closed") === "1") {
+    notice.style.display = "none";
+  }
+
+  closeBtn.addEventListener("click", function() {
+    notice.style.display = "none";
+    localStorage.setItem("bm_closed", "1");
+  });
+})();
+</script>
+</body>
+</html>
